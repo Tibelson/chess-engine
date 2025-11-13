@@ -4,8 +4,9 @@ import chessEngine
 
 p.init()
 WIDTH = HEIGHT = 512
-
 DIMENSION = 8
+gs = chessEngine.GameState()
+validMoves = gs.getValidMoves()
 SQ_SIZE = HEIGHT // DIMENSION
 MAX_FPS = 15
 IMAGES = {}
@@ -29,22 +30,33 @@ def main():
     square_selected= ()
     playerClicks = []
 
+
     while running:
         for e in p.event.get():
             if e.type == p.QUIT:
                 running = False
+            elif e.type == p.KEYDOWN:
+                if e.key == p.K_z:
+                    gs.undoMove()
+                # moveMade = True
             elif e.type == p.MOUSEBUTTONDOWN:
-                location = p.mouse.get_pos(x,y)
-                x  = location[0] // SQ_SIZE
-                y = location[1] // SQ_SIZE
-                if square_selected == (x,y): #if i have clicked the same place twice clear the tuple and reset the click
+                location = p.mouse.get_pos()
+                col = location[0] // SQ_SIZE
+                row = location[1] // SQ_SIZE
+                # use (row, col) ordering to match board[row][col]
+                if square_selected == (row, col):  # clicked same square twice -> reset selection
                     square_selected = ()
                     playerClicks = []
                 else:
-                    square_selected = (x,y) #if not the same sqaure assign the new pos to (x,y) coordinates
-                    playerClicks.append(square_selected) #update player click but this appends the current pos and the next pos to move
-                if len(playerClicks) == 2: 
+                    square_selected = (row, col)  # (row, col)
+                    playerClicks.append(square_selected)
+                if len(playerClicks) == 2:
+                    move = chessEngine.GameState.Move(playerClicks[0], playerClicks[1], gs.board)
+                    print(move.getchessNotation())
+                    gs.makeMove(move)
+                    square_selected = ()
                     playerClicks = []
+
             elif e.type == p.KEYDOWN:
                 pass
 
